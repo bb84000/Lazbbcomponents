@@ -1,7 +1,7 @@
 {******************************************************************************
  lazbbosversion - Returns OS version information (Windows, Linux and Mac
  Component version, replace previous units
- sdtp - bb - january 2023
+ sdtp - bb - october 2025
  Some windows functions and windows structures are dynamically loaded in
    lazbbosversiobnabse unit
  Localization data in application .lng file
@@ -69,8 +69,8 @@ type
     property VerTyp: integer read FVerTyp;      // Windows type
     property VerProd : String read FVerProd;    // Version type
     property ProdStrs: TStrings read fProdStrs write SetProdStrs;
-    property Win10Strs:  TStrings read fWin10Strs write SetWin10Strs;
-    property Win11Strs:  TStrings read fWin11Strs write SetWin11Strs;
+    property Win10Strs:  TStrings read fWin10Strs ; //write SetWin10Strs;
+    property Win11Strs:  TStrings read fWin11Strs ; //write SetWin11Strs;
     {$ELSE}
     property KernelName: string read FKernelName;
     property KernelRelease: string read FKernelRelease;
@@ -303,7 +303,9 @@ type
                     '22000=v 21H2 "October 2021 Initial version"'+LineEnding+
                     '22621=v 22H2 "September 2022 update"'+LineEnding+
                     '22631=v 23H2 "October 2023 update"'+LineEnding+
-                    '26100=v 24H2 "October 2024 update"';
+                    '26100=v 24H2 "October 2024 update"'+LineEnding+
+                    '26200=v 25H2 "October 2025 update"'+LineEnding+
+                    '26300=v 26H2 "October 2026 update"';
 
 var
     fVerProEx: DWORD;
