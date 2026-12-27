@@ -9,7 +9,7 @@ interface
 
 uses
   lazbbcontrols, lazbbscrollcontrols, lazbbtrackbar, lazbbOneInst, 
-  lazbbOsVersion, lazbbosversionbase, LazarusPackageIntf;
+  lazbbOsVersion, lazbbosversionbase, lazbbedit, LazarusPackageIntf;
 
 implementation
 
@@ -20,6 +20,7 @@ begin
   RegisterUnit('lazbbtrackbar', @lazbbtrackbar.Register);
   RegisterUnit('lazbbOneInst', @lazbbOneInst.Register);
   RegisterUnit('lazbbOsVersion', @lazbbOsVersion.Register);
+  RegisterUnit('lazbbedit', @lazbbedit.Register);
 end;
 
 initialization
