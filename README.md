@@ -12,6 +12,7 @@ __TitlePanel__ : A panel with groupbox like title. Title can be centered or left
 __TbbTrackBar__ : A customizable trackbar. Slider, ruler and scale colors can be changed.<br>
 __TbbOneInst__ : Prevents execution of a second instance of the application (can use a command line parameter to allow different instances to run).<br>
 __TbbOsVersion__ : Retrieve OS version and information. Replace lazbbosver unit.
+__TbbEdit__ : A TEdit with a real border (color, default or none)
 
 # LazbbAstroComponents packet for Lazarus
 
@@ -23,4 +24,4 @@ __TSeasons__ Give seasons date for a selected date
 Please see Wiki pages for more details;
 
 Free use.<br>
-bb - sdtp - september 2022
+bb - sdtp - deccember 2026

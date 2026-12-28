@@ -2,7 +2,8 @@
 // IUnit LazbbEdit
 // Tedit clone with borders
 // bb - sdtp - December 2026
-//
+// Real border around the control. Can change border color
+// Borderstyle replaced with BorderColor, clNone remove border.
 //******************************************************************************
 
 unit lazbbedit;
@@ -12,7 +13,8 @@ unit lazbbedit;
 interface
 
 uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls, propedits;
+  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, StdCtrls,
+  ExtCtrls, propedits, LCLType, menus;
 
 type
   TBorderKind = (bkNone, bkSingle, bkColor);
@@ -21,25 +23,33 @@ type
   private
     EmbEdit: TEdit;             // Embedded Tedit
     Ftext: String;
-    ColSiz: Boolean;
-    FOnChange: TNotifyEvent;
-    FOnChangeBounds: TNotifyEvent;
-    OldOnChangeBounds: TNotifyEvent;
+    //FOnChangeBounds: TNotifyEvent;
     FAlignment: TAlignment;
     FAutoSelect: Boolean;
     FBiDiMod: TBiDiMode;
-    FBorderSpacing: TControlBorderSpacing;
-    FbbBorderStyle: TBorderStyle;
+    FBorderColor: TColor;
+    //FBorderSpacing: TControlBorderSpacing;
+    //FbbBorderStyle: TBorderStyle;
     FCharCase: TEditCharCase;
     FCurser: Tcursor;         // changed name to avoid conflicts
     FDoubleBuffer: Boolean;
     FDragCursor: TCursor;
     FDragKind: TDragKind;
     FDragMode: TDragMode;
-    FBorderColor: TColor;
-    FborderKind: TBorderKind;
-    CurInnerBorder: Integer;
-    bbColor: TColor;
+    FEchoMode: TEchoMode;
+    FHideSelection: Boolean;
+    FMaxLength: Integer;
+    FNumbersOnly: Boolean;
+    FPasswordChar: Char;
+    FPopupMenu: TPopupMenu;
+    FReadOnly: Boolean;
+    FTextHint: TTranslateString;
+    //
+    FOnChange: TNotifyEvent;
+    //FOnclick: TNotifyEvent;
+    FOnContextPopup: TContextPopupEvent;
+
+    //CurInnerBorder: Integer;
   protected                //
     Procedure Paint; override;
     procedure SetText (s: String);
@@ -48,23 +58,57 @@ type
     procedure SetAutoSelect(b: Boolean);
     procedure SetBiDiMod(bidi: TBiDiMode);
     procedure SetBorderColor(bc: TColor);
-    procedure SetBorderKind(bk: TBorderKind);
-    procedure SetBorderSpacing(bsp: TControlBorderSpacing);
-    function GetbbBorderStyle: TBorderStyle;
-    procedure SetbbBorderStyle (bs: TborderStyle);
     procedure SetCharCase(cc: TEditCharCase);
     procedure SetCurser(sc: TCursor);
     procedure SetDoubleBuffer(b: Boolean);
     procedure SetDragCursor(sc: TCursor);
     procedure SetDragKind(dk: TdragKind);
     procedure SetDragMod(dm: TDragMode);
+    procedure SetEchoMode(em: TEchoMode);
+    procedure SetHideSelection(b: Boolean);
     procedure Loaded; override;
+    procedure SetMaxLength(ml: Integer);
+    procedure SetNumbersOnly(b: Boolean);
+    procedure SetPasswordChar(pw: Char);
+    function GetPopupMenu: TPopupMenu; override;
+    procedure SetPopupMenu(pm: TPopupMenu);
+    procedure SetReadOnly(b: Boolean);
+    procedure SetTextHint(th: TTranslateString);
     procedure SetOnChange(AValue: TNotifyEvent);
-    //procedure SetOnChangeBounds(AValue: TNotifyEvent);
-    // suggested by Google AI to set default caption/text to name value
-    procedure CalculatePreferredSize(var PreferredWidth, PreferredHeight: Integer;
-                                     WithThemeSpace: Boolean); override;
+    //procedure SetOnClick(AValue: TNotifyEvent);
+    procedure SetOnContextPopup(AValue: TContextPopupEvent);
+    // EmbEdit events
+    procedure EmbEditClick(Sender: TObject);
+    procedure EmbEditDblClick(Sender: TObject);
+    procedure EmbEditDragDrop(Sender, Source: TObject; X, Y: Integer);
+    procedure EmbEditDragOver(Sender, Source: TObject; X, Y: Integer;
+                              State: TDragState; var Accept: Boolean);
+    procedure EmbEditEditingDone(Sender: TObject);
+    procedure EmbEditOnEnter(Sender: TObject);
+    procedure EmbEditOnExit(Sender: TObject);
+    procedure EmbEditResize(Sender: TObject);
+    procedure EmbEditKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure EmbEditOnKeyPress(Sender: TObject; var Key: char);
+    procedure EmbEditOnKeyUp(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure SetName(const Value: TComponentName); override;
+    procedure EmbEdit1MouseDown(Sender: TObject; Button: TMouseButton;
+                                Shift: TShiftState; X, Y: Integer);
+    procedure EmbEditMouseEnter(Sender: TObject);
+    procedure EmbEditMouseLeave(Sender: TObject);
+    procedure EmbEditMouseMove(Sender: TObject; Shift: TShiftState; X,  Y: Integer);
+    procedure EmbEditMouseUp(Sender: TObject; Button: TMouseButton;
+                                    Shift: TShiftState; X, Y: Integer);
+
+    procedure EmbEditMouseWheel(Sender: TObject; Shift: TShiftState;
+                                 WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
+    procedure EmbEditMouseWheelDown(Sender: TObject; Shift: TShiftState;
+                                     MousePos: TPoint; var Handled: Boolean);
+    procedure EmbEditMouseWheelUp(Sender: TObject; Shift: TShiftState;
+                                    MousePos: TPoint; var Handled: Boolean);
+    procedure EmbEditStartDrag(Sender: TObject; var DragObject: TDragObject);
+    procedure EmbEditUTF8KeyPress(Sender: TObject; var UTF8Key: TUTF8Char);
+    procedure DoOnResize; override;
+    procedure UpdateInternalLayout;
   public
     constructor Create(AOwner : Tcomponent);override;
   published
@@ -75,24 +119,64 @@ type
     //property BevelInner;
     //Property BevelOuter;
     property BiDiMode: TBiDiMode read FBiDiMod write SetBiDiMod default bdLeftToRight;
-    property BorderColor: TColor read fBorderColor write setBorderColor;
-    property BorderSpacing; //: TControlBorderSpacing read FBorderSpacing write setBorderSpacing;
-    property BorderStyle: TBorderStyle read GetBorderStyle write SetBorderStyle;
-
-
-   // property BorderKind: TBorderKind read FBorderkind write SetBorderKind default bkSingle;
+    property BorderColor: TColor read fBorderColor write setBorderColor default clDefault;
+    property BorderSpacing;
     property CharCase: TEditCharCase read FCharCase write SetCharCase default ecNormal;
     Property Color;
+    property Constraints;
     Property Cursor: Tcursor read FCurser write SetCurser default crDefault;
     property DoubleBuffered: Boolean read FDoubleBuffer write SetDoubleBuffer default true;
     property DragCursor: TCursor read FDragCursor write SetDragCursor default crDrag;
     property DragKind: TDragKind read FDragKind write FDragKind default dkDrag;
     property DragMode: TDragMode read FDragMode write SetDragMod default dmManual;
+    property EchoMode: TEchoMode read FEchoMode write SetEchoMode default emNormal;
+    property Enabled;
     Property Font;
+    property HelpContext;
+    property HelpKeyword;
+    property HelpType;
+    property HideSelection: Boolean read FHideSelection write SetHideSelection default True;
+    property MaxLength: Integer read FMaxLength write SetMaxLength Default 0;
+    property NumbersOnly: Boolean read FNumbersOnly write SetNumbersOnly default False;
+    property ParentBiDiMode;
+    property ParentColor;
+    Property ParentDoubleBuffered;
+    property ParentFont;
+    property PasswordChar: Char read FPasswordChar write SetPasswordChar default #0;
+    Property PopupMenu: TPopupmenu read GetPopupMenu write SetPopupMenu;
+    Property ReadOnly: Boolean read FReadOnly write SetReadOnly default False;
+    property ShowHint;
+    property TabOrder;
+    property TabStop;
+    Property TextHint: TTranslateString read FTextHint write SetTextHint;
     property Text: String read Gettext write SetText;
+    property Visible;
+    // Events
     property OnChange: TNotifyEvent read FOnChange write SetOnChange;
-    //property OnChangeBounds: TNotifyEvent read FOnChangeBounds write FOnChangeBounds;
+    property OnChangeBounds;
+    property Onclick; //: TNotifyEvent read FonClick write fOnClick; //SetOnclick;
+    property OnContextPopup: TContextPopupEvent read FOnContextPopup write SetOnContextPopup;
+    property OnDblClick;
+    property OnDragDrop;
+    property OnDragOver;
+    property OnEditingDone;
+    property OnEndDrag;
+    property OnEnter;
+    property OnExit;
+    property OnKeyDown;
+    property OnKeyPress;
+    property OnKeyUp;
+    property OnMouseDown;
+    property OnMouseEnter;
+    property OnMouseLeave;
+    property OnMouseMove;
+    property OnMouseUp;
+    property OnMouseWheel;
+    property OnMouseWheelDown;
+    property OnMouseWheelUp;
     property OnResize;
+    property OnStartDrag;
+    property OnUTF8KeyPress;
   end;
 
 procedure Register;
@@ -105,38 +189,132 @@ begin
   RegisterComponents('lazbbComponents',[TbbEdit]);
 end;
 
+// Create Edit control inside the custom panel.
 
 constructor TbbEdit.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  AutoSize := True; // Required for CalculatePreferredSize to take effect
   EmbEdit:= TEdit.Create(self);
-  EmbEdit.Parent:= self;
+  Caption:= '';
   Height:= 25;
-  EmbEdit.ParentFont:= true;
-  EmbEdit.ParentColor:= True;
-  //EmbEdit.height:= 25;
-  EmbEdit.BorderStyle:= bsNone;
-  EmbEdit.SetSubComponent(True); // Important if exposed as a published property
-  self.Caption:= '';
-  ControlStyle := ControlStyle - [csAutoSize0x0]+ [csOpaque];;
-  BorderColor:= clNone;
-  Borderstyle:= bsSingle;
-  //Centrage vertical
-  EmbEdit.BorderSpacing.InnerBorder:= 0;
-  //Embedit.Align:= altop;
-  EmbEdit.borderSpacing.Top:= 1;
+  Width:= 80;
+  BorderColor:= clDefault;
+  Borderstyle:= bsNone;
   BevelInner:= bvNone;
   BevelOuter:= bvNone;
-  CurInnerBorder:= BorderSpacing.InnerBorder;
+   HideSelection:= True;
+  With EmbEdit do
+  begin
+    Parent:= self;
+    ParentFont:= true;
+    ParentColor:= True;
+    BorderStyle:= bsNone;
+    SetSubComponent(True); // Important if exposed as a published property
+    EmbEdit.BorderSpacing.InnerBorder:= 0;
+    EmbEdit.Top:= 3;
+    EmbEdit.Left:= 2;
+    self.Height:= Height+8;
+    Width:= self.Width-3;
+    OnClick:= @EmbEditClick ;
+    OnDblClick:= @EmbEditDblClick; ;
+    OnDragDrop:= @EmbEditDragDrop;
+    OnDragOver:= @EmbEditDragOver;
+    OnEditingDone:= @EmbEditEditingDone;
+    OnEnter:= @EmbEditOnEnter;
+    OnKeyDown:= @EmbEditKeyDown;
+    OnKeyPress:= @EmbEditOnKeyPress;
+    OnKeyUp:= @EmbEditOnKeyUp;
+    OnMouseDown:= @EmbEdit1MouseDown;
+    OnMouseEnter:= @EmbEditMouseEnter;
+    OnMouseLeave:= @EmbEditMouseLeave;
+    OnMouseMove:= @EmbEditMouseMove;
+    OnMouseUp:= @EmbEditMouseUp;
+    OnMouseWheel:= @EmbEditMouseWheel;
+    OnMouseWheelDown:= @EmbEditMouseWheelDown;
+    OnMouseWheelUp:= @EmbEditMouseWheelUp;
+    OnResize:= @EmbEditResize;
+    OnStartDrag:= @EmbEditStartDrag;
+    OnUTF8KeyPress:= @EmbEditUTF8KeyPress;
+  end;
+end;
 
+// Property procedures and functions
+
+procedure TbbEdit.SetAlignment (al: TAlignment);
+begin
+  //if FAlignment = al then exit;
+  FAlignment:= al;
+  EmbEdit.Alignment:= FAlignment;
 end;
 
 procedure TbbEdit.SetAutoSelect(b: Boolean);
 begin
-  if FAutoSelect = b then exit;
+  //if FAutoSelect = b then exit;
   FAutoSelect:= b;
   EmbEdit.AutoSelect:= FAutoSelect;
+end;
+
+procedure TbbEdit.SetBiDiMod(bidi: TBiDiMode);
+begin
+  //if FBiDiMod = bidi then exit;
+  FBiDiMod:= bidi;
+  EmbEdit.BiDiMode:= FBiDiMod;
+end;
+
+procedure  TbbEdit.SetBorderColor(bc: TColor);
+begin
+  if bc = fBorderColor then exit;;
+  fBorderColor:= bc;
+  if (FBorderColor <> clNone) then invalidate
+end;
+
+procedure TbbEdit.SetCharCase(cc: TEditCharCase);
+begin
+  //if FCharCase = cc then exit;
+  FCharCase:= cc;
+  EmbEdit.CharCase:= FCharCase;
+end;
+
+procedure TbbEdit.SetCurser(sc: TCursor);
+begin
+  //if FCurser = sc then exit;
+  FCurser:= sc;
+  EmbEdit.Cursor:= FCurser;
+end;
+
+procedure TbbEdit.SetDoubleBuffer(b: Boolean);
+begin
+  //if FDoubleBuffered = b then exit;
+  FDoubleBuffered:= b;
+  EmbEdit.DoubleBuffered:= FDoubleBuffered;
+end;
+
+procedure TbbEdit.SetDragCursor(sc: TCursor);
+begin
+  //if FDragCursor = sc then exit;
+  FDragCursor:= sc;
+  EmbEdit.DragCursor:= FDragCursor;
+end;
+
+procedure TbbEdit.SetDragKind(dk: TdragKind);
+begin
+  //if FDragKind = dk then exit;
+  FDragKind:= dk;
+  EmbEdit.DragKind:= FDragKind;
+end;
+
+procedure TbbEdit.SetDragMod(dm: TDragMode);
+begin
+  //if FDragMode = dm then exit;
+  FDragMode:= dm;
+  EmbEdit.DragMode:= FDragMode;
+end;
+
+procedure TbbEdit.SetEchoMode(em: TEchoMode);
+begin
+  //if FEchoMode= em then exit;
+  FEchoMode:= em;
+  EmbEdit.EchoMode:= FEchoMode;
 end;
 
 function TbbEdit.GetText: string;
@@ -152,156 +330,217 @@ begin
   if Assigned(FOnChange) then FOnChange(Self);;
 end;
 
+procedure TbbEdit.SetHideSelection(b: Boolean);
+begin
+  FHideSelection:= b;
+  EmbEdit.HideSelection:= FHideSelection;
+end;
+
+procedure TbbEdit.SetMaxLength(ml: Integer);
+begin
+  FMaxLength:= ml;
+  EmbEdit.MaxLength:= Fmaxlength;
+end;
+
+procedure TbbEdit.SetNumbersOnly(b: Boolean);
+begin
+  FNumbersOnly:= b;
+  EmbEdit.NumbersOnly:= FNumbersOnly;
+end;
+
+procedure TbbEdit.SetPasswordChar(pw: Char);
+begin
+  FPasswordChar:= pw;
+  EmbEdit.PasswordChar:= FPasswordChar;
+end;
+
+function TbbEdit.GetPopupMenu: TPopupMenu;
+begin
+  result:= FPopupMenu;
+end;
+
+procedure TbbEdit.SetPopupMenu(pm: TPopupMenu);
+begin
+  if FPopupMenu = pm then Exit;
+  FpopupMenu:= pm;
+  EmbEdit.PopupMenu:= FPopupMenu;
+end;
+
+procedure TbbEdit.SetReadOnly(b: Boolean);
+begin
+  FReadOnly:= b;
+  EmbEdit.ReadOnly:= FReadOnly;
+end;
+
+procedure TbbEdit.SetTextHint(th: TTranslateString);
+begin
+  FTextHint:= th;
+  EmbEdit.TextHint:= FTextHint;
+end;
+
+// Property Events procedures
+
 procedure TbbEdit.SetOnChange(AValue: TNotifyEvent);
 begin
   FOnChange := AValue;
   EmbEdit.OnChange := FOnChange;
 end;
 
-procedure TbbEdit.SetAlignment (al: TAlignment);
+procedure TbbEdit.SetOnContextPopup(AValue: TContextPopupEvent);
 begin
-  if FAlignment = al then exit;
-  FAlignment:= al;
-  EmbEdit.Alignment:= FAlignment;
+  FOnContextPopup:= AValue;
+  EmbEdit.OnContextPopup:= FOnContextPopup;
 end;
 
-procedure TbbEdit.SetBiDiMod(bidi: TBiDiMode);
+procedure TbbEdit.EmbEditClick(Sender: TObject);
 begin
-  if FBiDiMod = bidi then exit;
-  FBiDiMod:= bidi;
-  EmbEdit.BiDiMode:= FBiDiMod;
+  Click;
 end;
 
-procedure  TbbEdit.SetBorderColor(bc: TColor);
+procedure TbbEdit.EmbEditDblClick(Sender: TObject);
 begin
-  if bc = fBorderColor then exit;;
-  AutoSize:= True;
-  fBorderColor:= bc;
-  //if BorderStyle = bsSingle then exit;
-  if (FBorderColor <> clNone) then
-  begin
-     invalidate;
-
-  end;
-
-  //
+  DblClick;
 end;
 
-function TbbEdit.GetbbBorderStyle: TBorderStyle;
+procedure TbbEdit.EmbEditDragDrop(Sender, Source: TObject; X, Y: Integer);
 begin
-  Result:= inherited BorderStyle;
+  DragDrop(Source, X, Y);
 end;
 
-procedure TbbEDit.SetbbBorderStyle(bs: TBorderStyle);
+procedure TbbEdit.EmbEditDragOver(Sender, Source: TObject; X, Y: Integer;
+                              State: TDragState; var Accept: Boolean);
 begin
-  // Votre code personnalisé avant le changement
-  if inherited BorderStyle = bs then exit;
-  inherited BorderStyle := bs;
-  Autosize:= true;
-
+  DragOver (Source, X, Y, State, Accept);
 end;
 
-procedure TbbEdit.SetBorderKind(bk: TBorderKind);
-
+procedure TbbEdit.EmbEditEditingDone(Sender: TObject);
 begin
-  if FborderKind = bk then exit;
-  FBorderkind:= bk;
-  Autosize:=True;
-  Case FborderKind of
-    bkNone: begin
-      BorderStyle:= bsNone;
-    end;
-    bkSingle:begin
-      BorderStyle:= bsSingle;
-    end;
-    bkColor: begin
-      BorderStyle:= bsnone;
-      Autosize:= False;
-      EmbEdit.Left:=2;
-      EmbEdit.top:=2;
-      Embedit.Width:= width-3;
-      //INvalidate;
-
-    end;
-  end;
+  EditingDone;
 end;
 
-procedure TbbEdit.SetBorderSpacing(bsp: TControlBorderSpacing);
+procedure TbbEdit.EmbEditOnEnter(Sender: TObject);
 begin
-  if FBorderSpacing = bsp  then exit;
-  FBorderSpacing:= bsp;
-  EmbEdit.BorderSpacing:= FBorderSpacing;
-  CurInnerBorder:= FBorderSpacing.InnerBorder;
+  DoEnter;
 end;
 
-procedure TbbEdit.SetCharCase(cc: TEditCharCase);
+procedure TbbEdit.EmbEditOnExit(Sender: TObject);
 begin
-  if FCharCase = cc then exit;
-  FCharCase:= cc;
-  EmbEdit.CharCase:= FCharCase;
+  DoExit;
 end;
 
-procedure TbbEdit.SetCurser(sc: TCursor);
+procedure TbbEdit.EmbEditKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if FCurser = sc then exit;
-  FCurser:= sc;
-  EmbEdit.Cursor:= FCurser;
+  KeyDown(Key, Shift);
 end;
 
-procedure TbbEdit.SetDoubleBuffer(b: Boolean);
+procedure TbbEdit.EmbEditOnKeyPress(Sender: TObject; var Key: char);
 begin
-  if FDoubleBuffered = b then exit;
-  FDoubleBuffered:= b;
-  EmbEdit.DoubleBuffered:= FDoubleBuffered;
+  KeyPress(Key);
 end;
 
-procedure TbbEdit.SetDragCursor(sc: TCursor);
+procedure TbbEdit.EmbEditOnKeyUp(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if FDragCursor = sc then exit;
-  FDragCursor:= sc;
-  EmbEdit.DragCursor:= FDragCursor;
+  KeyUp(Key, Shift);
 end;
 
-procedure TbbEdit.SetDragKind(dk: TdragKind);
+procedure TbbEdit.EmbEdit1MouseDown(Sender: TObject; Button: TMouseButton;
+                                Shift: TShiftState; X, Y: Integer);
 begin
-  if FDragKind = dk then exit;
-  FDragKind:= dk;
-  EmbEdit.DragKind:= FDragKind;
+  MouseDown(Button, Shift, X, Y);
 end;
 
-procedure TbbEdit.SetDragMod(dm: TDragMode);
+procedure TbbEdit.EmbEditMouseEnter(Sender: TObject);
 begin
-  if FDragMode = dm then exit;
-  FDragMode:= dm;
-  EmbEdit.DragMode:= FDragMode;
+  MouseEnter;
 end;
 
-procedure TbbEdit.CalculatePreferredSize(var PreferredWidth, PreferredHeight: Integer;
-  WithThemeSpace: Boolean);
+procedure TbbEdit.EmbEditMouseLeave(Sender: TObject);
 begin
- // inherited CalculatePreferredSize(PreferredWidth, PreferredHeight, WithThemeSpace);
-  if Assigned(EmbEdit) then
-  begin
-    // Set preferred height to inner control's height + any top/bottom padding
-    PreferredHeight := EmbEdit.Height+8;
-    // Leave PreferredWidth as 0 so the user can freely resize the width at design time
-    PreferredWidth := 0;
-
-  end;
+  MouseLeave;
 end;
 
- // Change text value on desing state
+procedure TbbEdit.EmbEditMouseMove(Sender: TObject; Shift: TShiftState; X,  Y: Integer);
+begin
+  MouseMove(Shift, X, Y);
+end;
+
+procedure TbbEdit.EmbEditMouseUp(Sender: TObject; Button: TMouseButton;
+                                   Shift: TShiftState; X, Y: Integer);
+begin
+  MouseUp(Button, Shift, X, Y);
+end;
+
+// Force proper height when anything in Edit child change height
+procedure TbbEdit.EmbEditResize(Sender: TObject);
+var
+  OnResiz: TNotifyEvent;
+begin
+  OnResiz:= OnResize;
+  OnResize:= nil;
+  Height:= EmbEdit.Height+8;
+  OnResize:= OnResiz;
+end;
+
+procedure TbbEdit.EmbEditMouseWheel(Sender: TObject; Shift: TShiftState;
+                             WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
+begin
+  Handled:= DoMouseWheel(Shift, WheelDelta, MousePos);
+end;
+
+procedure TbbEdit.EmbEditMouseWheelDown(Sender: TObject; Shift: TShiftState;
+                                 MousePos: TPoint; var Handled: Boolean);
+begin
+  Handled:= DoMouseWheelDown(Shift, MousePos);
+end;
+
+procedure TbbEdit.EmbEditMouseWheelUp(Sender: TObject; Shift: TShiftState;
+                                MousePos: TPoint; var Handled: Boolean);
+begin
+  Handled:= DoMouseWheelUp(Shift, MousePos);
+end;
+
+procedure TbbEdit.EmbEditStartDrag(Sender: TObject; var DragObject: TDragObject);
+begin
+  DoStartDrag(DragObject);
+end;
+
+procedure TbbEdit.EmbEditUTF8KeyPress(Sender: TObject; var UTF8Key: TUTF8Char);
+begin
+  UTF8KeyPress(UTF8Key);
+end;
+
+
+// General component procedures
+// Change text value on desing state
 procedure TbbEdit.SetName(const Value: TComponentName);
 var
-  ChangeText: Boolean;
+ ChangeText: Boolean;
 begin
-  ChangeText := (csSetCaption in ControlStyle) and
-                not (csLoading in ComponentState) and
-                (Name = Text) and
-                ((Owner = nil) or not (Owner is TControl) or
-                not (csLoading in TControl(Owner).ComponentState));
-  inherited SetName(Value);
-  if ChangeText then Text := Value;
+ ChangeText := (csSetCaption in ControlStyle) and
+               not (csLoading in ComponentState) and
+               (Name = Text) and
+               ((Owner = nil) or not (Owner is TControl) or
+               not (csLoading in TControl(Owner).ComponentState));
+ inherited SetName(Value);
+ if ChangeText then Text := Value;
+end;
+
+
+
+
+procedure TbbEdit.DoOnResize;
+begin
+ // Calls OnResize automatically at runtime
+ inherited DoOnResize;
+  // This code runs immediately when drag the panel handles in the Form Designer
+  UpdateInternalLayout;
+end;
+
+procedure TbbEdit.UpdateInternalLayout;
+begin
+  EmbEdit.width:= Width-3;
+  Height:= EmbEdit.Height+8;
+  Invalidate;
 end;
 
 procedure TbbEdit.Loaded;
@@ -321,39 +560,11 @@ inherited Loaded;
 end;
 
 Procedure TbbEdit.Paint;
-var
-  style: TTextStyle;
-  txth, txtw: integer;
-  lmrg: integer;
 begin
-  {  Canvas.Region.ClipRect;
-  Canvas.Font:= Font;
-  Style.SystemFont:= false;
-  Canvas.Font.Style:= Font.Style;
-  txth:= Canvas.TextHeight(caption);
-  txtw:= Canvas.TextWidth(caption);
-  lmrg:= 15;
-  Case Alignment of
-   taCenter: lmrg:= (width-txtw) div 2;
-   taLeftJustify: lmrg:= 15;
-   taRightJustify: lmrg:= width-txtw-15;
-  end;
-  // Remove background color on the full panel
-  // replace with the parent/owner color
-  Canvas.Brush.Color:= TWinControl(Parent).Color;
-  Canvas.FillRect(Rect(0, 0, width, height));
-  // Fill color on the used surface
-  Canvas.Brush.Color:= Color;
-  Canvas.FillRect(Rect(0, 8, width, height));
-  Style.Opaque := True; }
+  inherited Paint;
   //Top border with place for caption
- if (BorderStyle = bsNone) then
+ if (BorderColor <> clNone) then
   begin
-     ;
-    AutoSize:= False;
-    EmbEdit.Top:= 3;
-    EmbEdit.Left:= 2;
-    EmbEdit.width:= width-3;
     Canvas.Pen.Color:= fBorderColor;
     Canvas.Line(0, 0, width,0);  // Bottom line
     Canvas.Line(0, height-1, width,height-1);  // Bottom line
@@ -361,9 +572,6 @@ begin
     Canvas.Line(width-1,0,width-1,height);
   end;
   Canvas.Brush.Style:= bsClear;
-
-  //Canvas.TextRect(Rect(lmrg, 0, txtw+lmrg, txth), lmrg ,0,caption, Style);}
-
 end;
 
 

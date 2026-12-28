@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fpdoc-descriptions><package name="lazbbcomponents"><module name="lazbbedit">
+
+<element name="TbbEdit.AutoSelect"><short>Enables auto-selection of text when focused.</short><descr><p><var>AutoSelect</var> is a <var>Boolean</var> property which enables or
+disables auto-selection of text when the control receives focus. If
+<b>True</b>, the edit control will select all its text when it receives focus
+or when the Enter key is pressed. The default value for the property is
+<b>True</b>.
+</p><p>AutoSelect is used in the KeyUpAfterInterface method, and determines if the
+SelectAll method is called when editing is completed in the control. It is
+used in MouseUp to determine if SelectAll is called when the Left mouse
+button is clicked. It is also used in DoEnter to determine if SelectAll is
+called when the Enter key is pressed.
+</p>
+</descr>
+<seealso>
+<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+</seealso>
+</element>
+ 
+<element name="TbbEdit.BorderColor"><short>Enable border color selection</short><descr><p><var>Border color</var> is a <var>TColor</var> property for the TbbEdit border.</p><p>The <var>clDefault</var> value set the border color to system default (see <var>Color</var> property).</p><p>The <var>clNone</var> property remove the border,
+it replace the <var>bsNone</var> value in regular <var>TEdit</var>.
+Other <var>Bordercolor</var> values paint the border with the choosen color.</p>
+To choose a custom color, click the ... buttton on the right.
+</descr>
+</element>
+	  
+<element name="TbbEdit.CharCase"><short>Controls the character case applied to values entered in the control</short><descr><p>CharCase is a TEditCharCase property which indicates how values in Text are
+converted and displayed in the control.
+</p><dl><dt>ecNormal</dt><dd>Normal letter case is applied; no conversion is applied. Use the Shift key to
+change the case for a character entered in the control.
+</dd><dt>ecUpperCase</dt><dd>Values in Text are converted to uppercase letters. Shift key state is ignored.
+</dd><dt>ecLowerCase</dt><dd>Values in Text are converted to lowercase letters. Shift key state is ignored.
+</dd>
+</dl><p/><p>The default value for the property is ecNormal. Changing the value for the
+property causes the existing values in Text to be converted to the case
+indicated in the new property value.</p>
+<remark>Conversions apply to the entire value in Text, and cannot be reverted. </remark>
+</descr>
+<seealso>
+<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+</seealso>
+</element>
+
+<element name="TbbEdit.EchoMode">
+<short>
+Allows to modify the text display, useful for entering passwords.
+</short>
+<descr>
+<p>
+The following conversions can be specified:
+</p>
+<dl>
+<dt>emNormal</dt>
+<dd>No changes are performed.</dd>
+<dt>emNone</dt>
+<dd>Spaces are echoed instead for the control value.</dd>
+<dt>emPassword</dt>
+<dd>The value in PasswordChar is echoed.</dd>
+</dl>
+<remark>Conversions apply to the entire text, and <b>cannot</b> be reverted.</remark>
+</descr>
+<seealso>
+<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+</seealso>
+</element> 
+
+<element name="TbbEdit.HideSelection">
+<short>
+Determines if selected text to be hidden when the control does not have focus.
+</short>
+<descr>
+<p>
+<var>HideSelection</var> is a <var>Boolean</var> property which determines 
+whether the selected text in the control is hidden when the control does not 
+have focus.
+</p>
+<p>
+HideSelection negates the default behavior in the edit control. The default 
+behavior hides the selection when the control loses focus, and displays the 
+text selection when the control receives focus. When set to <b>False</b>, the 
+selected text (if any) is <b>always</b> displayed in the selected state - 
+even when the control loses focus.
+</p>
+<p>
+The default value for the property is <b>True</b>.
+</p>
+<p>
+Changing the value for the property causes the <var>SetHideSelection</var> 
+method in the widgetset class to be called when its handle has been 
+allocated. No actions are performed in the method when the handle has not 
+been allocated for the widgetset class.
+</p>
+<p>
+The value in HideSelection is used in the <var>CreateParams</var> method to 
+determine whether the <var>ES_NOHIDESEL</var> edit style flag is included in 
+or omitted from the creation parameters for the control. When HideSelection 
+is set to <b>False</b>, the ES_NOHIDESEL edit style is included in the flag 
+values.
+</p>
+<p>
+Use SelText, SelStart, and SelLength to change the text selection in program 
+code. Use ClearSelection to remove the current text selection in the edit 
+control.
+</p>
+<remark>
+HideSelection is not supported for the GTK2, QT4, QT5, and QT6 widgetsets.
+</remark>
+</descr>
+<seealso>
+<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+</seealso>
+</element>
+
+<element name="TbbEdit.Text">
+<short>The text displayed and edited for the control.</short>
+<descr>
+<p>
+<var>Text</var> is a <var>TCaption</var> property which contains the 
+UTF-8-encoded characters maintained as the value for the edit control. The 
+property value can be assigned at design-time using the Object Inspector in 
+the Lazarus IDE, or at run-time in program code. For example:
+</p>
+<code>
+Edit1.Text := 'Volts DC';
+ShowMessage('Unit Measure = ' + Edit1.Text);
+</code>
+<p>
+The value in Text is read and written using the <var>RealGetText</var> and
+<var>RealSetText</var> methods. Not only do they provide code compatibility 
+with the Delphi VCL, they support use of emulated <var>TextHint</var> 
+displays. The value in TextHint is temporarily assigned to Text when an 
+inline hint is displayed for the control.
+</p>
+<p>
+The value in Text may be altered in the <var>TextChanged</var> method when 
+the setting in <var>CharCase</var> requires case conversion for the value in 
+the control.
+</p>
+</descr>
+</element>  
+
+<element name="TbbEdit.MaxLength">
+<short>
+The maximum length of the value entered in Text, or 0 (zero) for unlimited 
+length.
+</short>
+<descr>
+<p>
+In Delphi MaxLength only limits user input. The LCL actually restricts the 
+maximum length of the stored text; this simplifies the implementation for 
+non-Win32 widgetsets.
+</p>
+<remark> MaxLength is not supported for the QT4 widgetset. </remark>
+</descr>
+<seealso>
+<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+</seealso>
+</element>  
+
+<element name="TbbEdit.NumbersOnly">
+<short>
+Indicates if the edit control accepts numeric values only.
+</short>
+<descr>
+<p>
+<var>NumbersOnly</var> is a <var>Boolean</var> property which controls 
+whether Text is limited to characters which represent numeric digits. The 
+default value for the property is <b>False</b>, and allows any character 
+valid for the type to be entered. When set to <b>True</b>, only the 
+characters '0'..'9' are accepted in Text. '+', '-', ',', and '.' are 
+<b>not</b> numeric digits.
+</p>
+<p>
+Changing the property value causes the widgetset class to be notified when a 
+handle has been allocated for the control.
+</p>
+<p>
+NumbersOnly is used in <var>CreateParams</var> to include the 
+<b>ES_NUMBER</b> edit style in the creation parameters for the control when 
+set to <b>True</b>.
+</p>
+<p>
+NumbersOnly is not supported on all platform for the LCL; GTK 2 does not 
+support the property.
+</p>
+<p>
+Versions of Windows prior to Windows 95 did not enforce the ES_NUMBER style 
+flag. It could be specified, but still allowed any value to be manually 
+entered into the edit control. Some version of Windows allowed copy (Ctrl+C) 
+and paste (Ctrl+V) to be used to insert non-numeric values - even when 
+NumbersOnly is set to <b>True</b>.
+</p>
+<p>
+For inputs that require both numeric and punctuation digits, use one of the 
+keyboard event handlers like OnKeyPress or OnKeyDown to filter values as they 
+are entered into a control. Or, use TMaskEdit which supports using an edit 
+mask for the input values.
+</p>
+<remark>
+NumbersOnly is not supported for the GTK2 or GTK3 widgetset.
+</remark>
+</descr>
+<seealso>
+<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+</seealso>
+</element>    
+
+
+<element name="TbbEdit.PasswordChar">
+<short>
+Allows obfuscation of the displayed text, showing all characters as 
+PasswordChar.
+</short>
+<descr>
+<p>
+Typically used in password input, to hide the input from other viewers. The 
+value in <var>Text</var> is still available for the <b>WM_GETTEXT</b> message.
+</p>
+<remark>
+For the macOS Carbon widgetset, changing the default value for the property is not supported.
+</remark>
+</descr>
+<seealso>
+<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+</seealso>
+</element> 
+
+<element name="TbbEdit.ReadOnly">
+<short>
+Indicates if the user is prevented from changing the value for the Text in 
+the control.
+</short>
+<descr>
+<p>
+<var>ReadOnly</var> is a <var>Boolean</var> property which indicates if the 
+user is prevented from changing the value in the control.
+</p>
+<p>
+ReadOnly is used in the <var>CreateParams</var> method to determine if the 
+<b>ES_READONLY</b> edit style flag is included in the creation parameters for 
+the control. The value is also passed to the widgetset class in the 
+<var>InitializeWnd</var> method, and when the value for the property is 
+changed.
+</p>
+<p>
+When ReadOnly is <b>True</b>, the <var>EditingDone</var> method does not 
+signal the <var>OnEditingDone</var> event handler (in the ancestor).
+</p>
+<p>
+The default value for the property is <b>False</b>, and indicates that the 
+value can be edited in the control.
+</p>
+</descr>
+<seealso>
+<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+</seealso>
+</element> 
+
+<element name="TbbEdit.TextHint">
+<short>
+Default hint text shown when the Text property is empty for the control.
+</short>
+<descr>
+<p>
+<var>TextHint</var> is a <var>TTranslateString</var> property which contains 
+the inline hint text displayed for the control. It is displayed in the 
+editable area for the <var>TCustomEdit</var> when the Text property is empty. 
+Some platforms may refer to this feature as a "placeholder" or "editing hint". 
+The value in TextHint is normally displayed using the color in clGrayText.
+</p>
+<p>
+The display behavior for TextHint is platform-specific. On some platforms, the 
+text hint is displayed any time the value in Text is empty. For others, it is 
+displayed only when the control does not have focus.
+</p>
+<p>
+Setting a new value in TextHint causes the widgetset class to be notified, 
+and the value is displayed in the edit control when allowed. If the new 
+property value is an empty string (''), the text hint is removed from the 
+control.
+</p>
+<p>
+For platforms that do not provide native support for TextHint, an emulated 
+text hint is displayed. This is a TCustomEdit control created to enable the 
+feature, and can be displayed only when the original control does not have 
+focus.
+</p>
+<p>
+TextHint is different than Hint, which displays a balloon tip when ShowHint is 
+set to <b>True</b> and the mouse is over the control.
+</p>
+</descr>
+<seealso>
+<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+</seealso>
+</element>
+
+
+    </module>
+  </package>
+</fpdoc-descriptions>
