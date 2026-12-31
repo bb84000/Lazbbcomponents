@@ -36,7 +36,7 @@ Extra components with properties unavailable in Lazarus/FPC native components
 **TbbEdit** : TEdit with a real border (can be in color)"/>
     <License Value="Open source
 Free to use"/>
-    <Version Major="1" Release="7"/>
+    <Version Major="1" Release="8"/>
     <Files Count="7">
       <Item1>
         <Filename Value="lazbbcontrols.pas"/>

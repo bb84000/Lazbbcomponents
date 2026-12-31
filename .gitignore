@@ -1,5 +1,6 @@
 backup/**
 lib/**
+doc/backup/**
 lazbbcontrolswiki.txt
 lazbbcontrolswiki_fr.txt
 lazbbcomponentswiki.txt

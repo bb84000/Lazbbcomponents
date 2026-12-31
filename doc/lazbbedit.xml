@@ -14,7 +14,8 @@ called when the Enter key is pressed.
 </p>
 </descr>
 <seealso>
-<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+<p><b>Original Package</b>
+          </p> <url href="openpackage://LCLBase">LCLBase</url>.
 </seealso>
 </element>
  
@@ -24,7 +25,7 @@ Other <var>Bordercolor</var> values paint the border with the choosen color.</p>
 To choose a custom color, click the ... buttton on the right.
 </descr>
 </element>
-	  
+&#x9;  
 <element name="TbbEdit.CharCase"><short>Controls the character case applied to values entered in the control</short><descr><p>CharCase is a TEditCharCase property which indicates how values in Text are
 converted and displayed in the control.
 </p><dl><dt>ecNormal</dt><dd>Normal letter case is applied; no conversion is applied. Use the Shift key to
@@ -38,7 +39,8 @@ indicated in the new property value.</p>
 <remark>Conversions apply to the entire value in Text, and cannot be reverted. </remark>
 </descr>
 <seealso>
-<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+<p><b>Original Package</b>
+          </p> <url href="openpackage://LCLBase">LCLBase</url>.
 </seealso>
 </element>
 
@@ -61,7 +63,8 @@ The following conversions can be specified:
 <remark>Conversions apply to the entire text, and <b>cannot</b> be reverted.</remark>
 </descr>
 <seealso>
-<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+<p><b>Original Package</b>
+          </p> <url href="openpackage://LCLBase">LCLBase</url>.
 </seealso>
 </element> 
 
@@ -108,7 +111,8 @@ HideSelection is not supported for the GTK2, QT4, QT5, and QT6 widgetsets.
 </remark>
 </descr>
 <seealso>
-<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+<p><b>Original Package</b>
+          </p> <url href="openpackage://LCLBase">LCLBase</url>.
 </seealso>
 </element>
 
@@ -154,7 +158,8 @@ non-Win32 widgetsets.
 <remark> MaxLength is not supported for the QT4 widgetset. </remark>
 </descr>
 <seealso>
-<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+<p><b>Original Package</b>
+          </p> <url href="openpackage://LCLBase">LCLBase</url>.
 </seealso>
 </element>  
 
@@ -202,7 +207,8 @@ NumbersOnly is not supported for the GTK2 or GTK3 widgetset.
 </remark>
 </descr>
 <seealso>
-<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+<p><b>Original Package</b>
+          </p> <url href="openpackage://LCLBase">LCLBase</url>.
 </seealso>
 </element>    
 
@@ -222,7 +228,8 @@ For the macOS Carbon widgetset, changing the default value for the property is n
 </remark>
 </descr>
 <seealso>
-<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+<p><b>Original Package</b>
+          </p> <url href="openpackage://LCLBase">LCLBase</url>.
 </seealso>
 </element> 
 
@@ -253,7 +260,8 @@ value can be edited in the control.
 </p>
 </descr>
 <seealso>
-<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+<p><b>Original Package</b>
+          </p> <url href="openpackage://LCLBase">LCLBase</url>.
 </seealso>
 </element> 
 
@@ -292,11 +300,44 @@ set to <b>True</b> and the mouse is over the control.
 </p>
 </descr>
 <seealso>
-<p><b>Original Package</b></p> <url href="openpackage://LCLBase">LCLBase</url>.
+<p><b>Original Package</b>
+          </p> <url href="openpackage://LCLBase">LCLBase</url>.
 </seealso>
 </element>
 
 
+<element name="TbbEdit.OnChange"><short>Event handler signalled when the text for the control is changed.</short>
+<descr>
+<p>
+<var>OnChange</var> is a <var>TNotifyEvent</var> property with the event handler signalled when the text for the control is changed.
+</p>
+<p>
+OnChange is triggered when the value in <var>Text</var> is modified either by using the keyboard or assigning a new value in program code. 
+Please note that the Onchange <var>sender</var> has the <var>TEdit</var> class !
+</p>
+<p>
+So, if you want get the text value in this event, use <var>Tedit(Sender).Text</var>. Don't use TbbEdit class.
+</p>
+<p>When the control value is edited using the keyboard, <var>OnChange</var> is signalled after each character or keystroke is handled and applied to the value in Text. 
+To avoid visible delays during editing, the event handler should not be too time or resource intensive.
+</p>
+<p>
+Use the <var>Modified</var> property to determine whether the change is the result of user interaction with the control, or setting the control value in program code. 
+Modified contains <var>False</var> if the value was assigned in program code.
+</p>
+<p>
+OnChange is signalled (when assigned) from the <b>Change</b> method, and occurs after the <b>Changed</b> method is used to post the <b>CM_CHANGED</b> control message.
+</p>
+<p>
+Use the <var>OnEditingDone</var> event handler to perform actions needed when editing has been completed in the control. For example: when the Enter key is pressed or the focus is changed to another control.
+</p>
+</descr>
+<seealso>
+<p><b>Original Package</b></p> 
+  <url href="openpackage://LCLBase">LCLBase</url>.
+</seealso>
+
+</element>
     </module>
   </package>
 </fpdoc-descriptions>

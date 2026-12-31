@@ -4,6 +4,7 @@
 // bb - sdtp - December 2026
 // Real border around the control. Can change border color
 // Borderstyle replaced with BorderColor, clNone remove border.
+// 31/12/2026 : Added a Value property : Integer signed
 //******************************************************************************
 
 unit lazbbedit;
@@ -39,11 +40,13 @@ type
     FEchoMode: TEchoMode;
     FHideSelection: Boolean;
     FMaxLength: Integer;
+    FModified: Boolean;
     FNumbersOnly: Boolean;
     FPasswordChar: Char;
     FPopupMenu: TPopupMenu;
     FReadOnly: Boolean;
     FTextHint: TTranslateString;
+    FValue: Integer;
     //
     FOnChange: TNotifyEvent;
     //FOnclick: TNotifyEvent;
@@ -78,6 +81,7 @@ type
     //procedure SetOnClick(AValue: TNotifyEvent);
     procedure SetOnContextPopup(AValue: TContextPopupEvent);
     // EmbEdit events
+    procedure EmbEditChange(Sender: TObject);
     procedure EmbEditClick(Sender: TObject);
     procedure EmbEditDblClick(Sender: TObject);
     procedure EmbEditDragDrop(Sender, Source: TObject; X, Y: Integer);
@@ -110,6 +114,8 @@ type
     procedure DoOnResize; override;
     procedure UpdateInternalLayout;
   public
+    property modified: Boolean read FModified;
+    property Value: Integer read FValue default 0;
     constructor Create(AOwner : Tcomponent);override;
   published
     property Align;
@@ -215,6 +221,7 @@ begin
     EmbEdit.Left:= 2;
     self.Height:= Height+8;
     Width:= self.Width-3;
+    OnChange:= @EmbeditChange;
     OnClick:= @EmbEditClick ;
     OnDblClick:= @EmbEditDblClick; ;
     OnDragDrop:= @EmbEditDragDrop;
@@ -324,10 +331,17 @@ end;
 
 procedure TbbEdit.settext (s: String);
 begin
-  if FText = s then exit;
-  FText:= s;
-  EmbEdit.Text:= Ftext;
-  if Assigned(FOnChange) then FOnChange(Self);;
+  if FText = s then
+  begin
+    Fmodified:= False;
+    exit;
+  end else
+  begin
+    Fmodified:= True;
+    FText:= s;
+    EmbEdit.Text:= Ftext;
+    if Assigned(FOnChange) then FOnChange(Self);
+  end;
 end;
 
 procedure TbbEdit.SetHideSelection(b: Boolean);
@@ -344,8 +358,9 @@ end;
 
 procedure TbbEdit.SetNumbersOnly(b: Boolean);
 begin
+  if FNumbersOnly = b then exit;
   FNumbersOnly:= b;
-  EmbEdit.NumbersOnly:= FNumbersOnly;
+  //EmbEdit.NumbersOnly:= FNumbersOnly;
 end;
 
 procedure TbbEdit.SetPasswordChar(pw: Char);
@@ -382,6 +397,7 @@ end;
 
 procedure TbbEdit.SetOnChange(AValue: TNotifyEvent);
 begin
+
   FOnChange := AValue;
   EmbEdit.OnChange := FOnChange;
 end;
@@ -390,6 +406,20 @@ procedure TbbEdit.SetOnContextPopup(AValue: TContextPopupEvent);
 begin
   FOnContextPopup:= AValue;
   EmbEdit.OnContextPopup:= FOnContextPopup;
+end;
+
+//  Process TEdit events
+
+// Update Value property
+
+procedure TbbEdit.EmbEditChange(Sender: TObject);
+var
+  s: String;
+begin
+  if FNumbersOnly then
+  begin
+    if not TryStrToInt(Embedit.Text, FValue) then FValue:= 0;
+  end;
 end;
 
 procedure TbbEdit.EmbEditClick(Sender: TObject);
@@ -433,8 +463,18 @@ begin
   KeyDown(Key, Shift);
 end;
 
+// Here we replace native NumbersOnly to allow negative integers
+
 procedure TbbEdit.EmbEditOnKeyPress(Sender: TObject; var Key: char);
 begin
+  if FNumbersOnly then
+  begin
+    // Autorise uniquement les chiffres, la touche Retour arrière (#8)
+    if not (Key in ['0'..'9', #8, '-']) then
+    Key := #0;
+    // Minus key only on first position
+    if (key='-') and (length(Tedit(Sender).Text) >0 ) then key:= #0;
+  end;
   KeyPress(Key);
 end;
 
@@ -548,7 +588,7 @@ begin
 inherited Loaded;
   if (csDesigning in ComponentState) then
   begin
-    EmbEdit.text:= self.Name;
+    //EmbEdit.text:= self.Name;
   end else
   begin
 

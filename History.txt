@@ -24,5 +24,11 @@ Version 1.0.5.0 - 19/11/2024
 Version 1.0.7.0 - 28/12/2026
 - Added TbbEdit, an edit control with a real border (color/default or none)
 
+Version 1.0.8.0 - 31/12/2027
+- Corrected TbbEdit text revert to name after design close 
+- Internal NumbersOnly to allow negative Numbers
+- Added Value property, shows value when NumbersOnly is enabled
+
+
 
 
